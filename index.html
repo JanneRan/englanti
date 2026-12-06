@@ -103,8 +103,8 @@ h2.sec{font-size:1.4rem;margin-bottom:4px}
 .wcard small{color:var(--muted);font-size:.9rem;line-height:1.2}
 
 /* topic switch */
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
-@media (max-width:560px){.seg{grid-template-columns:minmax(0,1fr)}}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+@media (max-width:700px){.seg{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.segb{font-size:1.05rem;padding:9px 10px;gap:8px}.segb .n{width:28px;height:28px;font-size:.9rem}}
 .segb{display:flex;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:10px 14px;font:600 1.15rem var(--f-display);text-align:left}
 .segb .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:1rem}
 .segb[aria-pressed="true"]{border-color:var(--green);background:var(--green-tint)}
@@ -472,6 +472,46 @@ const S_ROOMS=[
   ['🛏️','My bed is in the','.','bedroom','Sänkyni on makuuhuoneessa.'],
   ['👟','We take off our shoes in the','.','hall','Riisumme kenkämme eteisessä.']
 ];
+
+/* Säännöt (kappale 4, New rules): käskyt. Ääntämiset ovat minun kirjoittamiani. */
+const RULES=[
+  ['go','mennä','🚶','/gəu/',1,'M'],['come','tulla','👋','/kʌm/',0,'M'],['look','katsoa','👀','/luk/',1,''],['wait','odottaa','⏳','/weit/',1,''],
+  ['help','auttaa','🤝','/help/',1,''],['ask','kysyä','🙋','/a:sk/',0,''],['think','ajatella','💭','/θiŋk/',1,''],['shout','huutaa','📢','/ʃaut/',1,'V'],
+  ['talk','puhua','🗣️','/tɔ:k/',1,'V'],['listen','kuunnella','👂','/lisn/',1,''],['laugh','nauraa','😂','/la:f/',1,'S'],['smile','hymyillä','😊','/smail/',1,'S']
+];
+const RXTRA=[
+  ["run","juosta","🏃","/rʌn/",1],["swim","uida","🏊","/swim/",1],
+  ["a rule","sääntö","📜","/ru:l/",0],["a rock","kivi","🪨","/rɔk/",1],["easy","helppo","👍","/i:zi/",0],["late","myöhässä","⏰","/leit/",0],
+  ["Simon says","Simon sanoo","🎮","",0],
+  ["Come this way.","Tule tänne päin.","➡️","",0],["Watch out!","Varo!","⚠️","/wɔtʃ aut/",0],["Don't look!","Älä katso!","🙈","",0],
+  ["Help! Help!","Apua! Apua!","🆘","",0],["Let's go.","Mennään.","🚶","",0],["That's easy.","Se on helppoa.","👌","",0],["Why?","Miksi?","❓","/wai/",0],
+  ["Look! We're almost there.","Katso! Olemme melkein perillä.","🏁","",0],["Help others.","Auta muita.","🤝","",0],
+  ["Don't laugh at others.","Älä naura toisille.","🤭","",0],["Don't shout in the forest.","Älä huuda metsässä.","🌲","",0],
+  ["Don't kick the ball.","Älä potkaise palloa.","⚽","",0],["Don't be late!","Älä myöhästy!","⏰","",0],
+  ["Eat healthy food.","Syö terveellistä ruokaa.","🥗","",0],["Get enough sleep.","Nuku tarpeeksi.","😴","",0]
+];
+const ruleWords=RULES.map((p,i)=>({id:i,en:p[0],fi:p[1],e:p[2],p:p[3],pic:!!p[4],opp:null,art:'',conf:p[5]||undefined}));
+const ruleExtra=RXTRA.map((p,i)=>({id:12+i,en:p[0],fi:p[1],e:p[2],p:p[3],pic:!!p[4],opp:null,art:'',g:1}));
+/* käsky, kielto, ehdotus */
+const CMD={go:['Mene!','Älä mene!','Mennään!'],come:['Tule!','Älä tule!','Tullaan!'],look:['Katso!','Älä katso!','Katsotaan!'],wait:['Odota!','Älä odota!','Odotetaan!'],
+  help:['Auta!','Älä auta!','Autetaan!'],ask:['Kysy!','Älä kysy!','Kysytään!'],think:['Ajattele!','Älä ajattele!','Ajatellaan!'],shout:['Huuda!','Älä huuda!','Huudetaan!'],
+  talk:['Puhu!','Älä puhu!','Puhutaan!'],listen:['Kuuntele!','Älä kuuntele!','Kuunnellaan!'],laugh:['Naura!','Älä naura!','Nauretaan!'],smile:['Hymyile!','Älä hymyile!','Hymyillään!'],
+  run:['Juokse!','Älä juokse!','Juostaan!'],swim:['Ui!','Älä ui!','Uidaan!']};
+/* kuva, lauseen alku, lauseen loppu, oikea sana, suomennos (suomennos näkyy vihjeenä) */
+const S_RULES=[
+  ['👂','Please','to the teacher.','listen','Kuuntele opettajaa.'],
+  ['🚶',"Let's",'home!','go','Mennään kotiin!'],
+  ['👋','Sofia says:','this way!','come','Sofia sanoo: tule tänne päin!'],
+  ['⏳','Tommy says:',', Sofia!','wait','Tommy sanoo: odota, Sofia!'],
+  ['🆘','Please','me!','help','Auta minua!'],
+  ['🤫',"Don't",'in the forest.','shout','Älä huuda metsässä.'],
+  ['😊','Rule three:','.','smile','Sääntö kolme: hymyile.'],
+  ['🤭',"Don't",'at others.','laugh','Älä naura toisille.'],
+  ['🙋','Please','the teacher.','ask','Kysy opettajalta.'],
+  ['💭',"Let's",'about it.','think','Ajatellaan sitä.'],
+  ['📚',"Don't",'in the library.','talk','Älä puhu kirjastossa.'],
+  ['🪨','Tommy,','! There is a rock.','look','Tommy, katso! Siellä on kivi.']
+].map(r=>{r[2]=/^[.,!]/.test(r[2])?r[2]:' '+r[2];return r});
 const TOPICS={
   opp:{name:'Vastakohdat',words:oppWords.concat(extraWords),sents:S_OPP,hasOpp:true,
     extra:{title:'Kuuntele ja toista',lead:'Lisäsanoja ja lauseita: sanat, suomennokset ja ääntäminen. Napauta kuullaksesi ne.'},
@@ -488,7 +528,12 @@ const TOPICS={
     extra2:{title:'Viikonloppu: mitä osaat tehdä?',lead:'Verbejä, soittimia ja lajeja. Kysy: Can you draw? Vastaa: Yes, I can. tai No, I can\'t.'},
     title:'Kotona englanniksi',
     lead:'Opettele 12 huonetta ja huonekalua: sofa, chair, bedroom, attic, table, bed, kitchen, bathroom, lamp, bookcase, hall ja living room. Harjoittele sanoja in, on, under ja behind. Lisäksi '+REXTRA.length+' sanaa ja lausetta puumajasta sekä '+WEEKEND.length+' viikonloppusanaa ja -lausetta.',
-    sentDesc:'Missä kukin asia on? Täytä puuttuva sana.',sentPrompt:'Mikä sana puuttuu?'}
+    sentDesc:'Missä kukin asia on? Täytä puuttuva sana.',sentPrompt:'Mikä sana puuttuu?'},
+  rules:{name:'Säännöt',words:ruleWords.concat(ruleExtra),sents:S_RULES,hasOpp:false,cmdref:true,sentHint:true,
+    extra:{title:'Lisää sanoja ja lauseita',lead:'Juoksemista ja uimista sekä sääntöjä ja käskyjä tarinasta. Napauta kuullaksesi ne.'},
+    title:'Säännöt englanniksi',
+    lead:'Opettele 12 tekemistä: go, come, look, wait, help, ask, think, shout, talk, listen, laugh ja smile. Harjoittele käskyjä (Go!), kieltoja (Don\'t go!) ja ehdotuksia (Let\'s go!). Lisäksi '+(RXTRA.length)+' sanaa ja lausetta.',
+    sentDesc:'Täytä puuttuva verbi. Suomennos auttaa.',sentPrompt:'Mikä sana puuttuu?'}
 };
 
 /* ---------- Apufunktiot ---------- */
@@ -605,9 +650,10 @@ const TILES=[
   ['quiz','c4','Visa','10 kysymystä: kuva, kuuntelu ja suomennos.','<circle cx="16" cy="16" r="12"/><path d="M12 13a4 4 0 1 1 6 3.4c-1.3.8-2 1.5-2 3"/><path d="M16 24v.5"/>'],
   ['isnt','c3',"Is vai isn't",'Katso kuvaa ja valitse is tai isn\'t.','<circle cx="16" cy="16" r="12"/><path d="M10 16l4 4 8-8"/>','places'],
   ['prep','c3','Missä pallo on?','Katso kuvaa ja valitse in, on, under tai behind.','<rect x="6" y="16" width="20" height="11" rx="2"/><circle cx="16" cy="9" r="4"/>','rooms'],
+  ['cmd','c3','Käsky, kielto, ehdotus','Valitse oikea lause: Go!, Don\'t go! vai Let\'s go!','<path d="M6 8h20v13H14l-6 5v-5H6z"/><path d="M12 14h8"/>','rules'],
   ['sent','c5','Lauseet','','<path d="M5 6h22a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H15l-6 5v-5H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/>']
 ];
-const VIEWS={learn:()=>learn(0),memory:()=>memory(),match:()=>match(),quiz:()=>quiz(),sent:()=>sent(),isnt:()=>isnt(),prep:()=>prep()};
+const VIEWS={learn:()=>learn(0),memory:()=>memory(),match:()=>match(),quiz:()=>quiz(),sent:()=>sent(),isnt:()=>isnt(),prep:()=>prep(),cmd:()=>cmd()};
 const wcard=w=>`<button class="wcard" data-a="say" data-w="${w.id}"><span class="e">${w.e}</span><span class="tx"><b>${lab(w)}</b><small>${w.fi}</small>${w.p?`<small class="ipa">${w.p}</small>`:''}</span></button>`;
 
 const VERB=[['he','hän (poika)'],['she','hän (tyttö)'],['it','se']];
@@ -624,6 +670,12 @@ function prepHtml(){
   return `<section style="margin-top:30px"><h2 class="sec">In, on, under, behind</h2><p class="lead" style="margin-bottom:0">Sanat kertovat, missä jokin on. Napauta ja kuuntele.</p><div class="vlist">${rows}</div></section>`;
 }
 
+function cmdHtml(){
+  const rows=[['👉','Go!','Käsky: mene!','Go'],['🚫',"Don't go!",'Kielto: älä mene!',"Don't go"],['🤝',"Let's go!",'Ehdotus: mennään!',"Let's go"],
+    ['🙂','Smile!','Käsky: hymyile!','Smile'],['😐',"Don't smile!",'Kielto: älä hymyile!',"Don't smile"],['💃',"Let's dance!",'Ehdotus: tanssitaan!',"Let's dance"]];
+  return `<section style="margin-top:30px"><h2 class="sec">Käske, kiellä, ehdota</h2><p class="lead" style="margin-bottom:0">Käsky on pelkkä verbi. Kieltoon tulee Don't ja ehdotukseen Let's. Napauta ja kuuntele.</p><div class="vlist">${rows.map(x=>vc(x[0],x[1],x[2],x[3])).join('')}</div></section>`;
+}
+
 function home(){
   const tiles=TILES.filter(t=>!t[5]||t[5]===topic);
   $app.innerHTML=`
@@ -638,7 +690,7 @@ function home(){
     <p class="lead" style="margin-bottom:0">Napauta sanaa, niin kuulet sen ääntämisen.</p>
     <div class="prows">${PAGES.map(i=>`<div class="prow">${wcard(W[i*2])}<span class="arr" aria-hidden="true">${T.hasOpp?'↔':''}</span>${wcard(W[i*2+1])}</div>`).join('')}</div>
   </section>
-  ${T.verb?verbHtml():''}${T.prep?prepHtml():''}
+  ${T.verb?verbHtml():''}${T.prep?prepHtml():''}${T.cmdref?cmdHtml():''}
   ${T.extra?`<section style="margin-top:30px"><h2 class="sec">${T.extra.title}</h2><p class="lead" style="margin-bottom:0">${T.extra.lead}</p><div class="wgrid">${W.slice(12,T.extra.end||W.length).map(w=>wcard(w)).join('')}</div></section>`:''}
   ${T.extra2?`<section style="margin-top:30px"><h2 class="sec">${T.extra2.title}</h2><p class="lead" style="margin-bottom:0">${T.extra2.lead}</p><div class="wgrid">${W.slice(T.extra.end).map(w=>wcard(w)).join('')}</div></section>`:''}`;
   setAct({
@@ -814,7 +866,7 @@ function sent(){
     const os=shuffle([w,...(w.opp!=null?[W[w.opp]]:distract(w,2,x=>x.en==='school'))]);
     $app.innerHTML=topbar('Lauseet',`${n+1} / ${N}`)+
       `<div class="progress"><i style="width:${n/N*100}%"></i></div>
-      <div class="qbox"><div class="bigE">${e}</div><p class="sentence">${a} <span class="blank" id="blank">&nbsp;</span>${b}</p><p class="prompt">${T.sentPrompt}</p></div>
+      <div class="qbox"><div class="bigE">${e}</div><p class="sentence">${a} <span class="blank" id="blank">&nbsp;</span>${b}</p><p class="prompt">${T.sentHint?fi:T.sentPrompt}</p></div>
       <div class="opts three">${os.map(o=>`<button class="opt${cl(o.en)}" data-a="ans" data-w="${o.id}">${o.en}</button>`).join('')}</div>
       <div class="fb" id="fb" aria-live="polite"></div>`;
     setAct({ans:el=>{
@@ -913,6 +965,37 @@ function prep(){
       if(right){score++;good();addStars(1)}else{el.classList.add('bad');bad()}
       $app.querySelector('#fb').innerHTML=`${right?catSvg('happy',44):''}<span class="${right?'okt':'badt'}">${right?'Miau! Oikein!':'Ei aivan.'}</span><span class="tr">Pallo on ${fi}.</span><button class="btn sm" data-a="nxt">${n===N-1?'Tulokset':'Seuraava'}</button>`;
       say(`The ball is ${ans} the box`);
+      act.nxt=advance;
+    }});
+  }
+  ask();
+}
+
+/* ---------- Käsky, kielto, ehdotus ---------- */
+function cmd(){
+  const N=10,t=tk,vs=Object.keys(CMD);
+  let n=0,score=0,locked=false,last='';
+  const qs=[];
+  while(qs.length<N){const v=vs[Math.floor(Math.random()*vs.length)],k=Math.floor(Math.random()*3);if(v===last)continue;last=v;qs.push({v,k})}
+  const cap=v=>v[0].toUpperCase()+v.slice(1);
+  const en=(v,k)=>k===0?cap(v)+'!':k===1?`Don't ${v}!`:`Let's ${v}!`;
+  const advance=()=>{n++;if(n>=N)result({title:'Käsky, kielto, ehdotus: valmis!',big:`${score} / ${N}`,rating:rate(score/N),again:cmd});else ask()};
+  function ask(){
+    locked=false;
+    const q=qs[n],w=W.find(x=>x.en===q.v),ans=en(q.v,q.k);
+    $app.innerHTML=topbar('Käsky, kielto, ehdotus',`${n+1} / ${N}`)+
+      `<div class="progress"><i style="width:${n/N*100}%"></i></div>
+      <div class="qbox"><div class="bigE">${w.e}</div><div class="bigW">${CMD[q.v][q.k]}</div><p class="prompt">Mikä tämä on englanniksi?</p></div>
+      <div class="opts three">${[0,1,2].map(k=>en(q.v,k)).sort(()=>Math.random()-.5).map(o=>`<button class="opt${cl(o)}" data-a="ans" data-v="${o.replace(/"/g,'&quot;')}">${o}</button>`).join('')}</div>
+      <div class="fb" id="fb" aria-live="polite"></div>`;
+    setAct({ans:el=>{
+      if(locked)return;
+      locked=true;
+      const right=el.dataset.v===ans;
+      $app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.v===ans)x.classList.add('ok')});
+      if(right){score++;good();addStars(1)}else{el.classList.add('bad');bad()}
+      $app.querySelector('#fb').innerHTML=`${right?catSvg('happy',44):''}<span class="${right?'okt':'badt'}">${right?'Miau! Oikein!':'Ei aivan.'}</span><span class="tr">${ans} = ${CMD[q.v][q.k]}</span><button class="btn sm" data-a="nxt">${n===N-1?'Tulokset':'Seuraava'}</button>`;
+      say(ans);
       act.nxt=advance;
     }});
   }
