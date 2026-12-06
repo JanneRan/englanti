@@ -103,7 +103,7 @@ h2.sec{font-size:1.4rem;margin-bottom:4px}
 .wcard small{color:var(--muted);font-size:.9rem;line-height:1.2}
 
 /* topic switch */
-.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
 @media (max-width:700px){.seg{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.segb{font-size:1.05rem;padding:9px 10px;gap:8px}.segb .n{width:28px;height:28px;font-size:.9rem}}
 .segb{display:flex;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:10px 14px;font:600 1.15rem var(--f-display);text-align:left}
 .segb .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:1rem}
@@ -512,6 +512,43 @@ const S_RULES=[
   ['📚',"Don't",'in the library.','talk','Älä puhu kirjastossa.'],
   ['🪨','Tommy,','! There is a rock.','look','Tommy, katso! Siellä on kivi.']
 ].map(r=>{r[2]=/^[.,!]/.test(r[2])?r[2]:' '+r[2];return r});
+
+/* Pelit (kappale 5, Floorball in the park). Ääntämiset ovat minun kirjoittamiani. */
+const GAMES=[
+  ['volleyball','lentopallo','🏐','/vɔlibɔ:l/',1,''],['badminton','sulkapallo','🏸','/bædmintən/',1,'R'],['floorball','salibandy','🏑','/flɔ:bɔ:l/',0,''],['baseball','pesäpallo','⚾','/beisbɔ:l/',1,''],
+  ['tennis','tennis','🎾','/tenis/',1,'R'],['chess','shakki','♟️','/tʃes/',1,''],['hide-and-seek','piiloleikki','🙈','/haid ənd si:k/',1,''],['hopscotch','ruutuhyppely','🦶','/hɔpskɔtʃ/',0,''],
+  ['tag','hippa','🏃','/tæg/',0,''],['table tennis','pöytätennis (pingis)','🏓','/teibl tenis/',1,'R'],['cards','korttipeli','🃏','/ka:dz/',1,''],['video games','videopelit','🎮','/vidiəu geimz/',1,'']
+];
+const GXTRA=[
+  ["basketball","koripallo","🏀","/ba:skitbɔ:l/",1],["ice hockey","jääkiekko","🏒","/ais hɔki/",1],["football","jalkapallo","⚽","/futbɔ:l/",1],["soccer","jalkapallo (USA:ssa)","🇺🇸","/sɔkə(r)/",0],
+  ["a goal","maali","🥅","/gəul/",1],["a goalkeeper","maalivahti","🧤","/gəulki:pə(r)/",1],["outfield players","kenttäpelaajat","🏃","/autfi:ld pleiəz/",0],["a penalty spot","rangaistuspiste","📍","/penəlti spɔt/",0],
+  ["a yellow card","keltainen kortti","🟨","/jeləu ka:d/",1],["a red card","punainen kortti","🟥","/red ka:d/",1],["a referee","tuomari","📣","/refə'ri:/",0],["a throw-in","sisäänheitto","🤾","/θrəu in/",0],
+  ["a corner kick","kulmapotku","🚩","/kɔ:nə kik/",0],["a football kit","jalkapallovarusteet","🎽","/futbɔ:l kit/",0],["a jersey","pelipaita","👕","/dʒə:zi/",1],["shorts","shortsit","🩳","/ʃɔ:ts/",1],
+  ["socks","sukat","🧦","/sɔks/",1],["football boots","jalkapallokengät","👟","/futbɔ:l bu:ts/",0],["we","me","👫","/wi:/",0],["they","he","🧑‍🤝‍🧑","/ðei/",0],
+  ["Can they play floorball?","Osaavatko he pelata salibandya?","🏑","",0],["Yes, they can.","Kyllä, he osaavat.","✅","",0],["No, they can't.","Ei, he eivät osaa.","🙅","",0],
+  ["Can you play volleyball?","Osaatko pelata lentopalloa?","🏐","",0],["Yes, I can.","Kyllä, osaan.","✅","",0],["No, I can't.","Ei, en osaa.","🙅","",0],
+  ["Let's play hide-and-seek or tag.","Pelataan piiloleikkiä tai hippaa.","🙈","",0],["That's really fun.","Se on todella hauskaa.","😄","",0],
+  ["Look what I have!","Katso, mitä minulla on!","🎁","",0],["We don't have a ball.","Meillä ei ole palloa.","🙅","",0],["Thank you!","Kiitos!","🙏","",0]
+];
+const gameWords=GAMES.map((p,i)=>({id:i,en:p[0],fi:p[1],e:p[2],p:p[3],pic:!!p[4],opp:null,art:'',conf:p[5]||undefined}));
+const gameExtra=GXTRA.map((p,i)=>({id:12+i,en:p[0],fi:p[1],e:p[2],p:p[3],pic:!!p[4],opp:null,art:'',g:1}));
+/* osaamisen peli: pelin nimi → suomennos verbin kanssa */
+const GPART={volleyball:'pelata lentopalloa',badminton:'pelata sulkapalloa',floorball:'pelata salibandya',baseball:'pelata pesäpalloa',tennis:'pelata tennistä',chess:'pelata shakkia','hide-and-seek':'leikkiä piiloleikkiä',hopscotch:'leikkiä ruutuhyppelyä',tag:'leikkiä hippaa','table tennis':'pelata pöytätennistä',cards:'pelata korttipeliä','video games':'pelata videopelejä'};
+const CPRON=[['I','Minä','🙋','osaan','en osaa'],['You','Sinä','👉','osaat','et osaa'],['He','Hän','👦','osaa','ei osaa'],['She','Hän','👧','osaa','ei osaa'],['We','Me','👫','osaamme','emme osaa'],['They','He','🧑‍🤝‍🧑','osaavat','eivät osaa']];
+const S_GAMES=[
+  ['🏐','Can the twins play','?','volleyball','Osaavatko kaksoset pelata lentopalloa?'],
+  ['🏑','Yes, they can. They love','.','floorball','Kyllä, osaavat. He rakastavat salibandya.'],
+  ['⚾',"They can't catch the ball. They can't play",'.','baseball','He eivät osaa ottaa palloa kiinni. He eivät osaa pelata pesäpalloa.'],
+  ['🏸','Can they play','? That is really fun.','badminton','Osaavatko he pelata sulkapalloa? Se on todella hauskaa.'],
+  ['🙈',"Let's play",'or tag.','hide-and-seek','Pelataan piiloleikkiä tai hippaa.'],
+  ['🏃',"Let's play hide-and-seek or",'.','tag','Pelataan piiloleikkiä tai hippaa.'],
+  ['🏓','We play','in the park.','table tennis','Pelaamme pöytätennistä puistossa.'],
+  ['♟️','I can play','.','chess','Osaan pelata shakkia.'],
+  ['🎮','He plays','at home.','video games','Hän pelaa videopelejä kotona.'],
+  ['🃏','We play','at the table.','cards','Pelaamme korttipeliä pöydän ääressä.'],
+  ['🎾','She plays','with a racket.','tennis','Hän pelaa tennistä mailalla.'],
+  ['🦶','Jump on the squares. It is','.','hopscotch','Hyppää ruutuihin. Se on ruutuhyppelyä.']
+].map(r=>{r[2]=/^[.,!?]/.test(r[2])?r[2]:' '+r[2];return r});
 const TOPICS={
   opp:{name:'Vastakohdat',words:oppWords.concat(extraWords),sents:S_OPP,hasOpp:true,
     extra:{title:'Kuuntele ja toista',lead:'Lisäsanoja ja lauseita: sanat, suomennokset ja ääntäminen. Napauta kuullaksesi ne.'},
@@ -533,7 +570,12 @@ const TOPICS={
     extra:{title:'Lisää sanoja ja lauseita',lead:'Juoksemista ja uimista sekä sääntöjä ja käskyjä tarinasta. Napauta kuullaksesi ne.'},
     title:'Säännöt englanniksi',
     lead:'Opettele 12 tekemistä: go, come, look, wait, help, ask, think, shout, talk, listen, laugh ja smile. Harjoittele käskyjä (Go!), kieltoja (Don\'t go!) ja ehdotuksia (Let\'s go!). Lisäksi '+(RXTRA.length)+' sanaa ja lausetta.',
-    sentDesc:'Täytä puuttuva verbi. Suomennos auttaa.',sentPrompt:'Mikä sana puuttuu?'}
+    sentDesc:'Täytä puuttuva verbi. Suomennos auttaa.',sentPrompt:'Mikä sana puuttuu?'},
+  games:{name:'Pelit',words:gameWords.concat(gameExtra),sents:S_GAMES,hasOpp:false,canref:true,sentHint:true,
+    extra:{title:'Lisää sanoja ja lauseita',lead:'Jalkapallosanoja ja lauseita tarinasta ja pelilaudalta. Napauta kuullaksesi ne.'},
+    title:'Pelit englanniksi',
+    lead:'Opettele 12 peliä ja urheilulajia: volleyball, badminton, floorball, baseball, tennis, chess, hide-and-seek, hopscotch, tag, table tennis, cards ja video games. Harjoittele kysymystä Can you play…? ja vastauksia Yes, I can. / No, I can\'t. Lisäksi '+GXTRA.length+' sanaa ja lausetta.',
+    sentDesc:'Täytä puuttuva peli. Suomennos auttaa.',sentPrompt:'Mikä sana puuttuu?'}
 };
 
 /* ---------- Apufunktiot ---------- */
@@ -651,9 +693,10 @@ const TILES=[
   ['isnt','c3',"Is vai isn't",'Katso kuvaa ja valitse is tai isn\'t.','<circle cx="16" cy="16" r="12"/><path d="M10 16l4 4 8-8"/>','places'],
   ['prep','c3','Missä pallo on?','Katso kuvaa ja valitse in, on, under tai behind.','<rect x="6" y="16" width="20" height="11" rx="2"/><circle cx="16" cy="9" r="4"/>','rooms'],
   ['cmd','c3','Käsky, kielto, ehdotus','Valitse oikea lause: Go!, Don\'t go! vai Let\'s go!','<path d="M6 8h20v13H14l-6 5v-5H6z"/><path d="M12 14h8"/>','rules'],
+  ['can','c3',"Can vai can't",'Katso kuvaa ja valitse can tai can\'t.','<circle cx="16" cy="16" r="12"/><path d="M11 16h10"/><path d="M16 11v10"/>','games'],
   ['sent','c5','Lauseet','','<path d="M5 6h22a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H15l-6 5v-5H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/>']
 ];
-const VIEWS={learn:()=>learn(0),memory:()=>memory(),match:()=>match(),quiz:()=>quiz(),sent:()=>sent(),isnt:()=>isnt(),prep:()=>prep(),cmd:()=>cmd()};
+const VIEWS={learn:()=>learn(0),memory:()=>memory(),match:()=>match(),quiz:()=>quiz(),sent:()=>sent(),isnt:()=>isnt(),prep:()=>prep(),cmd:()=>cmd(),can:()=>can()};
 const wcard=w=>`<button class="wcard" data-a="say" data-w="${w.id}"><span class="e">${w.e}</span><span class="tx"><b>${lab(w)}</b><small>${w.fi}</small>${w.p?`<small class="ipa">${w.p}</small>`:''}</span></button>`;
 
 const VERB=[['he','hän (poika)'],['she','hän (tyttö)'],['it','se']];
@@ -670,6 +713,12 @@ function prepHtml(){
   return `<section style="margin-top:30px"><h2 class="sec">In, on, under, behind</h2><p class="lead" style="margin-bottom:0">Sanat kertovat, missä jokin on. Napauta ja kuuntele.</p><div class="vlist">${rows}</div></section>`;
 }
 
+function canHtml(){
+  const rows=[['❓','Can you play volleyball?','Osaatko pelata lentopalloa?','Can you play volleyball?'],['✅','Yes, I can.','Kyllä, osaan.','Yes, I can.'],['🙅',"No, I can't.",'Ei, en osaa.',"No, I can't."],
+    ['✅','Yes, they can.','Kyllä, he osaavat.','Yes, they can.'],['🙅',"No, they can't.",'Ei, he eivät osaa.',"No, they can't."],
+    ['🙋','I · you · he · she · it','minä · sinä · hän · hän · se','I, you, he, she, it'],['👫','we · you · they','me · te · he','we, you, they']];
+  return `<section style="margin-top:30px"><h2 class="sec">Can: osaan, osaat…</h2><p class="lead" style="margin-bottom:0">Can kertoo, mitä osaa tai voi tehdä. Kieltomuoto on can't. Napauta ja kuuntele.</p><div class="vlist">${rows.map(x=>vc(x[0],x[1],x[2],x[3])).join('')}</div></section>`;
+}
 function cmdHtml(){
   const rows=[['👉','Go!','Käsky: mene!','Go'],['🚫',"Don't go!",'Kielto: älä mene!',"Don't go"],['🤝',"Let's go!",'Ehdotus: mennään!',"Let's go"],
     ['🙂','Smile!','Käsky: hymyile!','Smile'],['😐',"Don't smile!",'Kielto: älä hymyile!',"Don't smile"],['💃',"Let's dance!",'Ehdotus: tanssitaan!',"Let's dance"]];
@@ -690,7 +739,7 @@ function home(){
     <p class="lead" style="margin-bottom:0">Napauta sanaa, niin kuulet sen ääntämisen.</p>
     <div class="prows">${PAGES.map(i=>`<div class="prow">${wcard(W[i*2])}<span class="arr" aria-hidden="true">${T.hasOpp?'↔':''}</span>${wcard(W[i*2+1])}</div>`).join('')}</div>
   </section>
-  ${T.verb?verbHtml():''}${T.prep?prepHtml():''}${T.cmdref?cmdHtml():''}
+  ${T.verb?verbHtml():''}${T.prep?prepHtml():''}${T.cmdref?cmdHtml():''}${T.canref?canHtml():''}
   ${T.extra?`<section style="margin-top:30px"><h2 class="sec">${T.extra.title}</h2><p class="lead" style="margin-bottom:0">${T.extra.lead}</p><div class="wgrid">${W.slice(12,T.extra.end||W.length).map(w=>wcard(w)).join('')}</div></section>`:''}
   ${T.extra2?`<section style="margin-top:30px"><h2 class="sec">${T.extra2.title}</h2><p class="lead" style="margin-bottom:0">${T.extra2.lead}</p><div class="wgrid">${W.slice(T.extra.end).map(w=>wcard(w)).join('')}</div></section>`:''}`;
   setAct({
@@ -996,6 +1045,43 @@ function cmd(){
       if(right){score++;good();addStars(1)}else{el.classList.add('bad');bad()}
       $app.querySelector('#fb').innerHTML=`${right?catSvg('happy',44):''}<span class="${right?'okt':'badt'}">${right?'Miau! Oikein!':'Ei aivan.'}</span><span class="tr">${ans} = ${CMD[q.v][q.k]}</span><button class="btn sm" data-a="nxt">${n===N-1?'Tulokset':'Seuraava'}</button>`;
       say(ans);
+      act.nxt=advance;
+    }});
+  }
+  ask();
+}
+
+/* ---------- Can vai can't ---------- */
+function can(){
+  const N=10,t=tk,core=gameWords;
+  let n=0,score=0,locked=false,last='';
+  const qs=[];
+  while(qs.length<N){
+    const pr=CPRON[Math.floor(Math.random()*CPRON.length)],g=core[Math.floor(Math.random()*12)],able=Math.random()<.5;
+    const key=pr[0]+g.en;if(key===last)continue;last=key;qs.push({pr,g,able});
+  }
+  const advance=()=>{n++;if(n>=N)result({title:"Can vai can't: valmis!",big:`${score} / ${N}`,rating:rate(score/N),again:can});else ask()};
+  function ask(){
+    locked=false;
+    const q=qs[n],ans=q.able?'can':"can't";
+    $app.innerHTML=topbar("Can vai can't",`${n+1} / ${N}`)+
+      `<div class="progress"><i style="width:${n/N*100}%"></i></div>
+      <div class="qbox"><div class="scene"><span class="who">${q.pr[2]}</span><span>${q.g.e}</span><span class="at">${q.able?'✅':'❌'}</span></div>
+      <p class="sentence">${q.pr[0]} <span class="blank" id="blank">&nbsp;</span> play ${q.g.en}.</p>
+      <p class="prompt">✅ = osaa, ❌ = ei osaa. Valitse can tai can't.</p></div>
+      <div class="opts"><button class="opt" data-a="ans" data-v="can">can</button><button class="opt" data-a="ans" data-v="can't">can't</button></div>
+      <div class="fb" id="fb" aria-live="polite"></div>`;
+    setAct({ans:el=>{
+      if(locked)return;
+      locked=true;
+      const right=el.dataset.v===ans;
+      const blank=$app.querySelector('#blank');
+      blank.textContent=ans;blank.classList.add(right?'ok':'bad');
+      $app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.v===ans)x.classList.add('ok')});
+      if(right){score++;good();addStars(1)}else{el.classList.add('bad');bad()}
+      const fi=`${q.pr[1]} ${q.able?q.pr[3]:q.pr[4]} ${GPART[q.g.en]}.`;
+      $app.querySelector('#fb').innerHTML=`${right?catSvg('happy',44):''}<span class="${right?'okt':'badt'}">${right?'Miau! Oikein!':'Ei aivan.'}</span><span class="tr">${fi}</span><button class="btn sm" data-a="nxt">${n===N-1?'Tulokset':'Seuraava'}</button>`;
+      say(`${q.pr[0]} ${ans} play ${q.g.en}`);
       act.nxt=advance;
     }});
   }
